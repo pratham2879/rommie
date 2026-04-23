@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Users, Moon, Wrench, X, Calendar as CalendarIcon, Check, MessageSquare, ThumbsUp, ThumbsDown, Clock, Edit, BellOff, Bell, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Users, Moon, Wrench, X, Calendar as CalendarIcon, MessageSquare, ThumbsUp, ThumbsDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface RoommateResponse {
   roommate: string;
@@ -81,10 +81,6 @@ export function Calendar() {
     description: "",
   });
 
-  const [showResponseModal, setShowResponseModal] = useState(false);
-  const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
-  const [responseComment, setResponseComment] = useState("");
-  const [isEditingResponse, setIsEditingResponse] = useState(false);
 
   const roommates = ["You", "Sarah", "Mike"];
 
@@ -109,64 +105,6 @@ export function Calendar() {
     }
   };
 
-  const handleResponse = (eventId: string, status: "approved" | "declined") => {
-    const updatedEvents = events.map((event) => {
-      if (event.id === eventId && event.responses) {
-        const updatedResponses = event.responses.map((response) =>
-          response.roommate === "You"
-            ? { ...response, status, comment: responseComment }
-            : response
-        );
-        
-        // Check if all roommates have responded
-        const allResponded = updatedResponses.every(r => r.status !== "pending");
-        const allApproved = updatedResponses.every(r => r.status === "approved");
-        const anyDeclined = updatedResponses.some(r => r.status === "declined");
-        
-        let eventStatus: "pending" | "approved" | "declined" = "pending";
-        if (allResponded) {
-          eventStatus = anyDeclined ? "declined" : "approved";
-        }
-        
-        return {
-          ...event,
-          responses: updatedResponses,
-          status: eventStatus,
-        };
-      }
-      return event;
-    });
-
-    setEvents(updatedEvents);
-    setShowResponseModal(false);
-    setSelectedEvent(null);
-    setResponseComment("");
-    setIsEditingResponse(false);
-  };
-
-  const handleSnooze = (eventId: string) => {
-    setEvents(events.map(event =>
-      event.id === eventId ? { ...event, snoozed: true } : event
-    ));
-  };
-
-  const handleUnsnooze = (eventId: string) => {
-    setEvents(events.map(event =>
-      event.id === eventId ? { ...event, snoozed: false } : event
-    ));
-  };
-
-  const openResponseModal = (event: CalendarEvent, isEditing: boolean = false) => {
-    setSelectedEvent(event);
-    setShowResponseModal(true);
-    setIsEditingResponse(isEditing);
-    
-    // If editing, pre-fill the comment
-    if (isEditing) {
-      const userResponse = event.responses?.find(r => r.roommate === "You");
-      setResponseComment(userResponse?.comment || "");
-    }
-  };
 
   const getEventIcon = (type: string) => {
     switch (type) {
@@ -524,8 +462,6 @@ export function Calendar() {
           ) : (
             displayedEvents.map((event) => {
               const progress = getApprovalProgress(event.responses);
-              const userResponse = event.responses?.find(r => r.roommate === "You");
-              const needsResponse = event.type === "guest" && userResponse?.status === "pending";
 
               return (
                 <div
@@ -553,106 +489,38 @@ export function Calendar() {
                         <p className="text-sm text-gray-500 mt-2">{event.description}</p>
                       )}
 
-                      {/* Guest Request Status */}
+                      {/* Guest Request Status (read-only) */}
                       {event.type === "guest" && event.responses && (
                         <div className="mt-3 space-y-2">
-                          {/* Snoozed Badge */}
-                          {event.snoozed && (
-                            <div className="flex items-center gap-2">
-                              <span className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 flex items-center gap-1">
-                                <Clock className="w-3 h-3" />
-                                Snoozed
-                              </span>
-                            </div>
-                          )}
-                          
-                          {/* Overall Status Badge */}
                           {event.status && (
-                            <div className="flex items-center gap-2">
-                              <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(event.status)}`}>
-                                {event.status === "approved" && "✅ Approved"}
-                                {event.status === "declined" && "❌ Declined"}
-                                {event.status === "pending" && `⏳ Pending (${progress?.approved}/${progress?.total} approved)`}
-                              </span>
-                            </div>
+                            <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(event.status)}`}>
+                              {event.status === "approved" && "✅ Approved"}
+                              {event.status === "declined" && "❌ Declined"}
+                              {event.status === "pending" && `⏳ Pending (${progress?.approved}/${progress?.total} approved)`}
+                            </span>
                           )}
-
-                          {/* Individual Responses */}
                           <div className="bg-gray-50 rounded-lg p-3 space-y-2">
-                            <p className="text-xs font-medium text-gray-700 mb-2">Roommate Responses:</p>
+                            <p className="text-xs font-medium text-gray-700 mb-1">Roommate Responses:</p>
                             {event.responses.map((response) => (
-                              <div key={response.roommate} className="flex items-start justify-between text-sm">
+                              <div key={response.roommate} className="flex items-center justify-between text-sm">
                                 <div className="flex items-center gap-2">
                                   {response.status === "approved" && <ThumbsUp className="w-4 h-4 text-green-600" />}
                                   {response.status === "declined" && <ThumbsDown className="w-4 h-4 text-red-600" />}
-                                  {response.status === "pending" && <div className="w-4 h-4 border-2 border-yellow-500 rounded-full" />}
+                                  {response.status === "pending" && <div className="w-4 h-4 border-2 border-yellow-400 rounded-full" />}
                                   <span className={`font-medium ${response.roommate === "You" ? "text-purple-600" : "text-gray-700"}`}>
                                     {response.roommate}
                                   </span>
-                                  <span className="text-xs text-gray-500">
-                                    {response.status === "approved" && "approved"}
-                                    {response.status === "declined" && "declined"}
-                                    {response.status === "pending" && "pending"}
-                                  </span>
+                                  <span className="text-xs text-gray-500 capitalize">{response.status}</span>
                                 </div>
                                 {response.comment && (
-                                  <div className="flex items-center gap-1 text-xs text-gray-500">
+                                  <span className="flex items-center gap-1 text-xs text-gray-400">
                                     <MessageSquare className="w-3 h-3" />
                                     <span className="italic">"{response.comment}"</span>
-                                  </div>
+                                  </span>
                                 )}
                               </div>
                             ))}
                           </div>
-
-                          {/* Response Buttons */}
-                          {needsResponse && !event.snoozed && (
-                            <div className="grid grid-cols-3 gap-2 mt-2">
-                              <button
-                                onClick={() => openResponseModal(event, false)}
-                                className="bg-green-500 text-white rounded-lg py-2 text-sm font-medium hover:bg-green-600 transition-colors flex items-center justify-center gap-1"
-                              >
-                                <ThumbsUp className="w-4 h-4" />
-                                Approve
-                              </button>
-                              <button
-                                onClick={() => openResponseModal(event, false)}
-                                className="bg-red-500 text-white rounded-lg py-2 text-sm font-medium hover:bg-red-600 transition-colors flex items-center justify-center gap-1"
-                              >
-                                <ThumbsDown className="w-4 h-4" />
-                                Decline
-                              </button>
-                              <button
-                                onClick={() => handleSnooze(event.id)}
-                                className="bg-gray-200 text-gray-700 rounded-lg py-2 text-sm font-medium hover:bg-gray-300 transition-colors flex items-center justify-center gap-1"
-                              >
-                                <BellOff className="w-4 h-4" />
-                                Snooze
-                              </button>
-                            </div>
-                          )}
-                          
-                          {/* Snoozed - Show Unsnooze */}
-                          {needsResponse && event.snoozed && (
-                            <button
-                              onClick={() => handleUnsnooze(event.id)}
-                              className="w-full bg-purple-500 text-white rounded-lg py-2 text-sm font-medium hover:bg-purple-600 transition-colors flex items-center justify-center gap-2"
-                            >
-                              <Bell className="w-4 h-4" />
-                              Unsnooze Request
-                            </button>
-                          )}
-                          
-                          {/* Already Responded - Show Change Response */}
-                          {!needsResponse && userResponse?.status !== "pending" && (
-                            <button
-                              onClick={() => openResponseModal(event, true)}
-                              className="w-full bg-blue-500 text-white rounded-lg py-2 text-sm font-medium hover:bg-blue-600 transition-colors flex items-center justify-center gap-2"
-                            >
-                              <Edit className="w-4 h-4" />
-                              Change Response
-                            </button>
-                          )}
                         </div>
                       )}
                     </div>
@@ -664,88 +532,6 @@ export function Calendar() {
         </div>
       </div>
 
-      {/* Response Modal */}
-      {showResponseModal && selectedEvent && (() => {
-        const userResponse = selectedEvent.responses?.find(r => r.roommate === "You");
-        
-        return (
-          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-2xl max-w-md w-full p-6">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-gray-900">
-                  {isEditingResponse ? "Change Your Response" : "Respond to Guest Request"}
-                </h3>
-                <button
-                  onClick={() => {
-                    setShowResponseModal(false);
-                    setResponseComment("");
-                    setIsEditingResponse(false);
-                  }}
-                  className="text-gray-400 hover:text-gray-600"
-                >
-                  <X className="w-6 h-6" />
-                </button>
-              </div>
-
-              {isEditingResponse && userResponse && (
-                <div className="mb-4 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                  <p className="text-sm text-yellow-800">
-                    <strong>Current response:</strong> {userResponse.status === "approved" ? "Approved ✅" : "Declined ❌"}
-                    {userResponse.comment && (
-                      <span className="block mt-1 italic">"{userResponse.comment}"</span>
-                    )}
-                  </p>
-                </div>
-              )}
-
-              <div className="mb-4">
-                <p className="text-sm text-gray-700 mb-2">
-                  <strong>{selectedEvent.addedBy}</strong> wants to have guests:
-                </p>
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                  <p className="font-medium text-gray-900">{selectedEvent.title}</p>
-                  <p className="text-sm text-gray-600 mt-1">
-                    {formatDate(selectedEvent.date)} {selectedEvent.time && `at ${selectedEvent.time}`}
-                  </p>
-                  {selectedEvent.description && (
-                    <p className="text-sm text-gray-600 mt-1">{selectedEvent.description}</p>
-                  )}
-                </div>
-              </div>
-
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  {isEditingResponse ? "Update your comment (optional)" : "Add a comment (optional)"}
-                </label>
-                <textarea
-                  value={responseComment}
-                  onChange={(e) => setResponseComment(e.target.value)}
-                  placeholder="e.g., 'Sounds good!' or 'I have work that day, sorry'"
-                  rows={3}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  onClick={() => handleResponse(selectedEvent.id, "approved")}
-                  className="bg-green-500 text-white rounded-lg py-3 font-medium hover:bg-green-600 transition-colors flex items-center justify-center gap-2"
-                >
-                  <ThumbsUp className="w-5 h-5" />
-                  Approve
-                </button>
-                <button
-                  onClick={() => handleResponse(selectedEvent.id, "declined")}
-                  className="bg-red-500 text-white rounded-lg py-3 font-medium hover:bg-red-600 transition-colors flex items-center justify-center gap-2"
-                >
-                  <ThumbsDown className="w-5 h-5" />
-                  Decline
-                </button>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
       
       {/* Info Box */}
       <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">

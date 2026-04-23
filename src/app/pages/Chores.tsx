@@ -1,8 +1,5 @@
 import { useState } from "react";
 import {
-  Trash2,
-  Utensils,
-  Droplets,
   Sparkles,
   RotateCw,
   Plus,
@@ -126,7 +123,6 @@ export function Chores() {
     location: "",
     assignedTo: roommateNames[0] || "You",
     assignedMembers: defaultAssignedMembers,
-    icon: "sparkles",
     rotationSchedule: "weekly" as "weekly" | "biweekly" | "monthly",
   });
 
@@ -173,7 +169,7 @@ export function Chores() {
         location: newChore.location,
         assignedTo: assignTo,
         assignedMembers: members,
-        icon: newChore.icon,
+        icon: "sparkles",
         nextAssignee,
         rotationSchedule: newChore.rotationSchedule,
       };
@@ -183,7 +179,6 @@ export function Chores() {
         location: "",
         assignedTo: roommateNames[0] || "You",
         assignedMembers: defaultAssignedMembers,
-        icon: "sparkles",
         rotationSchedule: "weekly",
       });
       setShowAddForm(false);
@@ -254,19 +249,6 @@ export function Chores() {
     }
   };
 
-  const getIcon = (iconName: string) => {
-    switch (iconName) {
-      case "trash":
-        return <Trash2 className="w-6 h-6" />;
-      case "dishes":
-        return <Utensils className="w-6 h-6" />;
-      case "bathroom":
-        return <Droplets className="w-6 h-6" />;
-      default:
-        return <Sparkles className="w-6 h-6" />;
-    }
-  };
-
   const getRotationBadgeColor = (schedule: string) => {
     switch (schedule) {
       case "weekly": return "bg-green-100 text-green-700";
@@ -310,20 +292,6 @@ export function Chores() {
             onChange={(e) => updateEditedChore({ location: e.target.value })}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
           />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Icon</label>
-          <select
-            value={editedChore.icon}
-            onChange={(e) => updateEditedChore({ icon: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-          >
-            <option value="sparkles">✨ Sparkles</option>
-            <option value="trash">🗑️ Trash</option>
-            <option value="dishes">🍽️ Dishes</option>
-            <option value="bathroom">💧 Bathroom</option>
-          </select>
         </div>
 
         {/* Assign Members multi-select */}
@@ -504,20 +472,6 @@ export function Chores() {
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Icon</label>
-            <select
-              value={newChore.icon}
-              onChange={(e) => setNewChore({ ...newChore, icon: e.target.value })}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-            >
-              <option value="sparkles">✨ Sparkles</option>
-              <option value="trash">🗑️ Trash</option>
-              <option value="dishes">🍽️ Dishes</option>
-              <option value="bathroom">💧 Bathroom</option>
-            </select>
-          </div>
-
           {/* Assign Members multi-select */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -632,9 +586,6 @@ export function Chores() {
                     <EditForm forMine={true} />
                   ) : (
                     <div className="flex items-start gap-4">
-                      <div className={`p-3 rounded-lg ${chore.lockedDone ? "bg-green-100 text-green-600" : "bg-purple-100 text-purple-600"}`}>
-                        {chore.lockedDone ? <CheckCircle2 className="w-6 h-6" /> : getIcon(chore.icon)}
-                      </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           <h4 className={`font-medium ${chore.lockedDone ? "text-gray-400 line-through" : "text-gray-900"}`}>
@@ -710,9 +661,6 @@ export function Chores() {
                 <EditForm forMine={false} />
               ) : (
                 <div className="flex items-start gap-4">
-                  <div className="bg-gray-100 p-3 rounded-lg text-gray-600">
-                    {chore.lockedDone ? <CheckCircle2 className="w-6 h-6 text-green-600" /> : getIcon(chore.icon)}
-                  </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <h4 className={`font-medium ${chore.lockedDone ? "text-gray-400 line-through" : "text-gray-900"}`}>
