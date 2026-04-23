@@ -108,15 +108,13 @@ export function Layout() {
             >
               <User className="w-6 h-6" />
             </Link>
-            {isHome && (
-              <Link
-                to="/wellness"
-                className="p-2 hover:bg-purple-700 rounded-lg transition-colors"
-                title="Wellness Chat"
-              >
-                <MessageCircle className="w-6 h-6" />
-              </Link>
-            )}
+            <Link
+              to="/wellness"
+              className="p-2 hover:bg-purple-700 rounded-lg transition-colors"
+              title="Wellness Chat"
+            >
+              <MessageCircle className="w-6 h-6" />
+            </Link>
             {!isHome && recentGuestCount > 0 && (
               <Link
                 to="/guests"
