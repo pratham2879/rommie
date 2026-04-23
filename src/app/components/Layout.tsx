@@ -13,7 +13,6 @@ import {
   X,
   Send,
 } from "lucide-react";
-import { useRoommates } from "../context/RoommateContext";
 
 interface MiniMessage {
   sender: "user" | "bot";
@@ -38,8 +37,6 @@ function getBotReply(text: string): string {
 
 export function Layout() {
   const location = useLocation();
-  const { guestNotifications } = useRoommates();
-
   const [showWellness, setShowWellness] = useState(false);
   const [miniMessages, setMiniMessages] = useState<MiniMessage[]>([
     { sender: "bot", text: "Hi! 💜 I'm your Wellness Assistant. What's on your mind?" },
@@ -76,10 +73,6 @@ export function Layout() {
   const isHome = location.pathname === "/";
   const isWellnessPage = location.pathname === "/wellness";
 
-  const recentGuestCount = guestNotifications.filter(
-    (g) => Date.now() - g.createdAt.getTime() < 86400000
-  ).length;
-
   return (
     <div className="flex flex-col h-screen bg-gray-50 max-w-md mx-auto">
       {/* Header */}
@@ -100,14 +93,7 @@ export function Layout() {
               <p className="text-sm text-purple-100">Shared Living Minus the Drama</p>
             </div>
           </div>
-          <div className="flex gap-2">
-            <Link
-              to="/profile"
-              className="p-2 hover:bg-purple-700 rounded-lg transition-colors"
-              title="Profile"
-            >
-              <User className="w-6 h-6" />
-            </Link>
+          <div className="flex items-center gap-1">
             <Link
               to="/wellness"
               className="p-2 hover:bg-purple-700 rounded-lg transition-colors"
@@ -115,15 +101,13 @@ export function Layout() {
             >
               <MessageCircle className="w-6 h-6" />
             </Link>
-            {!isHome && recentGuestCount > 0 && (
-              <Link
-                to="/guests"
-                className="p-2 hover:bg-purple-700 rounded-lg transition-colors relative"
-                title="Guest Notifications"
-              >
-                <MessageCircle className="w-6 h-6 opacity-0 pointer-events-none" />
-              </Link>
-            )}
+            <Link
+              to="/profile"
+              className="p-2 hover:bg-purple-700 rounded-lg transition-colors"
+              title="Profile"
+            >
+              <User className="w-6 h-6" />
+            </Link>
           </div>
         </div>
       </header>
